@@ -1,0 +1,36 @@
+name: CI
+'on': [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Prepare Rust and Lean
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add clippy rustfmt
+          brew install elan-init
+          elan toolchain install "$(cat examples/lean-toolchain)"
+      - name: Check Rust and build
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --offline --locked --all-targets -- -D warnings
+          cargo build --offline --locked --release
+      - name: Run tests with the official Lean and Beam executables
+        run: |
+          cargo test --offline --locked -- --include-ignored --test-threads=1
+          python3 -B -m unittest discover -s tests -v
+      - name: Check example
+        working-directory: examples
+        run: ../target/release/megalurbo check Proof.lean

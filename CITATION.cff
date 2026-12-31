@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use Megalurbo in your research."
+type: software
+title: Megalurbo
+authors:
+  - name: "Megalurbo contributors"
+version: "0.3.1"
+repository-code: "https://github.com/FilSid/Megalurbo"
+license: MIT
